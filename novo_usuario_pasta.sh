@@ -288,14 +288,20 @@ adiciona_a_grupo() {
       usuario=$(echo "$usuario" | sed 's/ /\./g')
       if grep -q "$usuario" "$listausuarios" ;
         then
-          gpasswd -a "$usuario" "$grupo"
-          if [ $? -ne "0" ];
+          if id -nG "$usuario" 2>/dev/null | tr ' ' '\n' | grep -qx "$grupo" ;
             then
-              read -p "Um erro ocorreu. Tecle <Enter> para retornar ao menu."
-            else
-              echo -e "Usuário \e[34;1;1m$usuario\e[m adicionado ao grupo \e[34;1;1m$grupo\e[m!"
-              echo -e "$momento - Usuário \e[34;1;1m$usuario\e[m adicionado ao grupo \e[34;1;1m$grupo\e[m!" >> $log
+              echo -e "O usuário \e[34;1;1m$usuario\e[m já faz parte do grupo \e[34;1;1m$grupo\e[m."
               read -p "Tecle <Enter> para retornar ao menu."
+            else
+              gpasswd -a "$usuario" "$grupo"
+              if [ $? -ne "0" ];
+                then
+                  read -p "Um erro ocorreu. Tecle <Enter> para retornar ao menu."
+                else
+                  echo -e "Usuário \e[34;1;1m$usuario\e[m adicionado ao grupo \e[34;1;1m$grupo\e[m!"
+                  echo -e "$momento - Usuário \e[34;1;1m$usuario\e[m adicionado ao grupo \e[34;1;1m$grupo\e[m!" >> $log
+                  read -p "Tecle <Enter> para retornar ao menu."
+              fi
           fi
         else
           clear
