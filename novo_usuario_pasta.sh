@@ -80,7 +80,7 @@ altera_permissao() {
   echo -e "\e[34;1;1m- - - - -\e[m \n"
   unset grupo
   read -p "Qual grupo acima deve ser dono desta pasta? Digite o nome: " grupo
-  grupo=$(echo "$grupo" | sed 's/ /\./g')
+  grupo=$(echo "$grupo" | sed -r 's/(.*)/\L\1/g' | sed 's/ /\./g')
   if [ $(getent group "$grupo") ] ;
     then
       chgrp -R "$grupo" "$pasta"
@@ -277,7 +277,7 @@ adiciona_a_grupo() {
   cat $listagrupos
   echo -e "\e[34;1;1m- - - - -\e[m \n"
   read -p "Em qual grupo você deseja adicionar o usuário? Digite o nome: " grupo
-  grupo=$(echo "$grupo" | sed 's/ /\./g')
+  grupo=$(echo "$grupo" | sed -r 's/(.*)/\L\1/g' | sed 's/ /\./g')
   if grep -q "$grupo" "$listagrupos" ;
     then
       clear
@@ -285,7 +285,7 @@ adiciona_a_grupo() {
       cat $listausuarios
       echo -e "\e[34;1;1m- - - - -\e[m \n"
       read -p "Qual usuário você deseja adicionar ao grupo $grupo? Digite o nome: " usuario
-      usuario=$(echo "$usuario" | sed 's/ /\./g')
+      usuario=$(echo "$usuario" | sed -r 's/(.*)/\L\1/g' | sed 's/ /\./g')
       if grep -q "$usuario" "$listausuarios" ;
         then
           if id -nG "$usuario" 2>/dev/null | tr ' ' '\n' | grep -qx "$grupo" ;
