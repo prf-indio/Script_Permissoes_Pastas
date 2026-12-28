@@ -188,7 +188,7 @@ remove_usuario() {
   unset usuario
   read -p "Digite o nome do usuário a ser removido: " usuario
   usuario=$(echo "$usuario" | sed -r 's/(.*)/\L\1/g' | sed 's/ /\./g')
-  if grep -q "$usuario" "$listausuarios" && [ "$usuario" != "gti" ] ;
+  if grep -qxF "$usuario" "$listausuarios" && [ "$usuario" != "gti" ] ;
     then
       smbpasswd -x "$usuario"
       if [ $? -ne "0" ];
@@ -202,8 +202,8 @@ remove_usuario() {
             else
               clear
               momento=`TZ='America/Sao_Paulo' date +%d/%m/%Y-%H:%M:%S`
-              sed -i "/$usuario/d" $listausuarios
-              sed -i "/$usuario/d" $listagrupos
+              sed -i "/^${usuario//./\\.}$/d" "$listausuarios"
+              sed -i "/^${usuario//./\\.}$/d" "$listagrupos"
               echo -e "$momento - Usuário \e[34;1;1m$usuario\e[m removido." >> $log
               echo -e "Usuário \e[34;1;1m$usuario\e[m removido completamente. \n"
               read -p "Tecle <Enter> para continuar..."
@@ -251,7 +251,7 @@ remove_grupo() {
   echo -e "\e[34;1;1m- - - - -\e[m \n"
   read -p "Digite o nome do grupo a ser excluído: " grupo
   grupo=$(echo "$grupo" | sed -r 's/(.*)/\L\1/g' | sed 's/ /\./g')
-  if grep -q "$grupo" "$listagrupos" && [ "$grupo" != "$admin" ] ;
+  if grep -qxF "$grupo" "$listagrupos" && [ "$grupo" != "$admin" ] ;
     then
       groupdel -f "$grupo"
       if [ $? -ne "0" ];
@@ -259,7 +259,7 @@ remove_grupo() {
           read -p "Um erro ocorreu. Tecle <Enter> para retornar ao menu."
         else
           momento=`TZ='America/Sao_Paulo' date +%d/%m/%Y-%H:%M:%S`
-          sed -i "/$grupo/d" $listagrupos
+          sed -i "/^${grupo//./\\.}$/d" "$listagrupos"
           echo -e "$momento - Grupo \e[34;1;1m$grupo\e[m removido." >> $log
           echo -e "Grupo \e[34;1;1m$grupo\e[m removido. \n"
           read -p "Tecle <Enter> para continuar..."
@@ -278,7 +278,7 @@ adiciona_a_grupo() {
   echo -e "\e[34;1;1m- - - - -\e[m \n"
   read -p "Em qual grupo você deseja adicionar o usuário? Digite o nome: " grupo
   grupo=$(echo "$grupo" | sed -r 's/(.*)/\L\1/g' | sed 's/ /\./g')
-  if grep -q "$grupo" "$listagrupos" ;
+  if grep -qxF "$grupo" "$listagrupos" ;
     then
       clear
       echo -e "\e[34;1;1m- - - - -\e[m"
@@ -286,9 +286,9 @@ adiciona_a_grupo() {
       echo -e "\e[34;1;1m- - - - -\e[m \n"
       read -p "Qual usuário você deseja adicionar ao grupo $grupo? Digite o nome: " usuario
       usuario=$(echo "$usuario" | sed -r 's/(.*)/\L\1/g' | sed 's/ /\./g')
-      if grep -q "$usuario" "$listausuarios" ;
+      if grep -qxF "$usuario" "$listausuarios" ;
         then
-          if id -nG "$usuario" 2>/dev/null | tr ' ' '\n' | grep -qx "$grupo" ;
+          if id -nG "$usuario" 2>/dev/null | tr ' ' '\n' | grep -qxF "$grupo" ;
             then
               echo -e "O usuário \e[34;1;1m$usuario\e[m já faz parte do grupo \e[34;1;1m$grupo\e[m."
               read -p "Tecle <Enter> para retornar ao menu."
@@ -322,7 +322,7 @@ remove_de_grupo() {
   echo -e "\e[34;1;1m- - - - -\e[m \n"
   read -p "De qual grupo você deseja remover o usuário? Digite o nome: " grupo
   grupo=$(echo "$grupo" | sed -r 's/(.*)/\L\1/g' | sed 's/ /\./g')
-  if grep -q "$grupo" "$listagrupos" ;
+  if grep -qxF "$grupo" "$listagrupos" ;
     then
       clear
       echo -e "\e[34;1;1m- - - - -\e[m"
@@ -330,9 +330,9 @@ remove_de_grupo() {
       echo -e "\e[34;1;1m- - - - -\e[m \n"
       read -p "Qual usuário você deseja remover do grupo $grupo? Digite o nome: " usuario
       usuario=$(echo "$usuario" | sed -r 's/(.*)/\L\1/g' | sed 's/ /\./g')
-      if grep -q "$usuario" "$listausuarios" && [ "$usuario" != "$admin" ] ;
+      if grep -qxF "$usuario" "$listausuarios" && [ "$usuario" != "$admin" ] ;
         then
-          if ! getent group "$grupo" | cut -d: -f4 | tr ',' '\n' | grep -qx "$usuario" ;
+          if ! getent group "$grupo" | cut -d: -f4 | tr ',' '\n' | grep -qxF "$usuario" ;
             then
               echo -e "O usuário \e[34;1;1m$usuario\e[m não faz parte do grupo \e[34;1;1m$grupo\e[m."
               read -p "Tecle <Enter> para retornar ao menu."
