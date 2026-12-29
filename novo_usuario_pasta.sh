@@ -36,7 +36,8 @@ cria_pasta() {
         s|S|"setor") raiz="/home/compartilhamentos/" ;;
         u|U|"usuario") raiz="/home/usuarios/" ;;
         *) echo -e "\e[0;41;1mOpção incorreta!\e[m \n"
-          read -p "Tecle <Enter> para retornar ao menu." ;;
+          read -p "Tecle <Enter> para retornar ao menu."
+          return ;;
       esac
       pasta="$raiz$nomepasta"
       if [ -d "$pasta" ] ;
@@ -118,7 +119,8 @@ menu_altera_permissao() {
         s|S|"setor") raiz="/home/compartilhamentos/" ;;
         u|U|"usuario") raiz="/home/usuarios/" ;;
         *) echo -e "\e[0;41;1mOpção incorreta!\e[m \n"
-          read -p "Tecle <Enter> para retornar ao menu." ;;
+          read -p "Tecle <Enter> para retornar ao menu."
+          return ;;
       esac
       ls "$raiz"
       read -p "Qual pasta deseja alterar a permisão? " nomepasta
