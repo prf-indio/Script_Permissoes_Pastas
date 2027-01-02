@@ -31,6 +31,12 @@ cria_pasta() {
     else
       read -p "Qual o nome da pasta que deseja criar? " nomepasta
       nomepasta=$(echo "$nomepasta" | sed -r 's/(.*)/\U\1/g')
+      if [[ "$nomepasta" =~ ^[[:space:]]*$ ]] ;
+        then
+          echo -e "\e[0;41;1mNome da pasta vazio!\e[m \n"
+          read -p "Tecle <Enter> para retornar ao menu."
+          return
+      fi
       read -p "Esta é uma pasta de setor ou de usuário? (S)etor ou (U)suário? " opcao_raiz
       case $opcao_raiz in
         s|S|"setor") raiz="/home/compartilhamentos/" ;;
@@ -125,6 +131,12 @@ menu_altera_permissao() {
       ls "$raiz"
       read -p "Qual pasta deseja alterar a permisão? " nomepasta
       nomepasta=$(echo "$nomepasta" | sed -r 's/(.*)/\U\1/g')
+      if [[ "$nomepasta" =~ ^[[:space:]]*$ ]] ;
+        then
+          echo -e "\e[0;41;1mNome da pasta vazio!\e[m \n"
+          read -p "Tecle <Enter> para retornar ao menu."
+          return
+      fi
       pasta="$raiz$nomepasta"
       if [ -d "$pasta" ] ;
         then
